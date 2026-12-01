@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Budget Moto</title>
+<meta name="theme-color" content="#0F6B5C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow column, month summary first, moto goal second, then categories, entry form and settings */
+:root {
+  --bg: #F3F5F2; --surface: #FFFFFF; --fg: #17201C; --muted: #5C6A63; --line: #DCE2DD;
+  --accent: #0F6B5C; --gold: #B97D06; --ok: #2E7D4F; --warn: #A86A12; --bad: #C0392B;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1513; --surface: #17201D; --fg: #E6ECE9; --muted: #93A39C; --line: #29342F;
+  --accent: #3FB9A2; --gold: #E5B03A; --ok: #4CC07F; --warn: #E0A23A; --bad: #EF6B5B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #17201D; --fg: #E6ECE9; --muted: #93A39C; --line: #29342F;
+  --accent: #3FB9A2; --gold: #E5B03A; --ok: #4CC07F; --warn: #E0A23A; --bad: #EF6B5B; color-scheme: dark }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+.ghost { background: transparent; color: var(--accent); }
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 16px;
+  padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 1.9rem; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; }
+.sub { margin: 2px 0 0; color: var(--muted); }
+.top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; }
+.lbl, label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+label { display: grid; gap: 4px; }
+input, select, button { font: 15px var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.note { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.kpi { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; }
+.kpi b { font: 600 1.35rem var(--display); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.goal { border-color: var(--gold); }
+.goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.goal p { margin: 0; color: var(--muted); }
+.goal p strong { color: var(--fg); }
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s; }
+.bar.big { height: 14px; } .bar.big i { background: var(--gold); }
+.chip { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.bar i.warn { background: var(--warn); } .bar i.bad { background: var(--bad); }
+.cats, .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cat { display: grid; gap: 6px; }
+.cat-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.cat-row span:last-child { color: var(--muted); }
+.add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.add .wide { grid-column: span 2; }
+.list li { display: flex; gap: 12px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.list .what small { display: block; color: var(--muted); }
+.list li:has(.pay) { flex-wrap: wrap; }
+.list .what .bar { margin-top: 6px; }
+.list .pay { padding: 4px 10px; }
+.list .del { background: transparent; color: var(--muted); border-color: var(--line); padding: 4px 10px; font-weight: 500; }
+.empty { color: var(--muted); margin: 0; }
+summary { cursor: pointer; font: 600 1.1rem var(--display); }
+details[open] summary { margin-bottom: 4px; }
+@media (max-width: 520px) {
+  .kpis { grid-template-columns: 1fr; }
+  .add { grid-template-columns: 1fr 1fr; }
+  .add .wide { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+
+<section id="login" class="wrap" hidden>
+  <div><h1>Budget Moto</h1><p class="sub">Connecte-toi pour retrouver tes données sur le PC et le téléphone.</p></div>
+  <form id="loginForm" class="card">
+    <label>E-mail<input id="lEmail" type="email" autocomplete="email" required></label>
+    <label>Mot de passe<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button type="submit">Se connecter</button>
+    <button type="button" id="signup" class="ghost">Créer un compte</button>
+    <p id="lNote" class="note" hidden></p>
+  </form>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <header class="top">
+    <div><h1>Budget Moto</h1><p class="sub">Dépenses du mois et épargne pour la moto</p></div>
+    <label>Mois affiché<input type="month" id="month"></label>
+  </header>
+  <p id="note" class="note" hidden></p>
+
+  <section class="kpis" aria-label="Résumé du mois">
+    <div class="kpi"><span class="lbl">Solde actuel</span><b id="kBalance"></b></div>
+    <div class="kpi"><span class="lbl">Dépensé ce mois</span><b id="kSpent"></b></div>
+    <div class="kpi"><span class="lbl">Reste pour la moto</span><b id="kLeft"></b></div>
+  </section>
+
+  <section class="card goal">
+    <div class="goal-head"><h2 id="gTitle">Objectif moto</h2><span id="gPct" class="chip"></span></div>
+    <div class="bar big" role="progressbar" aria-label="Épargne moto" id="gBarWrap"><i id="gBar"></i></div>
+    <p id="gText"></p>
+  </section>
+
+  <section class="card">
+    <h2>Par catégorie</h2>
+    <ul id="cats" class="cats"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Ajouter une dépense</h2>
+    <form id="add" class="add">
+      <label>Catégorie<select id="fCat"></select></label>
+      <label>Montant (DH)<input id="fAmt" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>Date<input id="fDate" type="date" required></label>
+      <label class="wide">Note<input id="fNote" maxlength="80" placeholder="taxi, recharge, cadeau…"></label>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Revenus extra (bonus, freelance)</h2>
+    <form id="incForm" class="add">
+      <label>Type<select id="iKind"><option value="bonus">Bonus</option><option value="freelance">Freelance</option></select></label>
+      <label>Montant (DH)<input id="iAmt" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>Date<input id="iDate" type="date" required></label>
+      <label class="wide">Note<input id="iNote" maxlength="80" placeholder="client, projet, prime…"></label>
+      <button type="submit">Ajouter</button>
+    </form>
+    <p id="incTotal" class="sub"></p>
+    <ul id="incList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Crédits et dettes</h2>
+    <p id="crSum" class="sub"></p>
+    <form id="crForm" class="add">
+      <label>Type<select id="cType"></select></label>
+      <label>Nom<input id="cName" maxlength="60" required placeholder="banque, magasin, ami…"></label>
+      <label>Montant total (DH)<input id="cTotal" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label id="cMonthlyWrap">Mensualité (DH)<input id="cMonthly" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+      <button type="submit">Ajouter</button>
+    </form>
+    <p class="sub">Ajouter une dette ne change pas le solde. Le bouton de remboursement, lui, l'enregistre comme dépense ou comme rentrée d'argent.</p>
+    <ul id="crList" class="list"></ul>
+  </section>
+
+  <details class="card">
+    <summary>Réglages</summary>
+    <form id="settings" class="add">
+      <label>Salaire mensuel<input id="sSalary" type="number" min="0" step="1" required></label>
+      <label>Budget transport<input id="sB_transport" type="number" min="0" step="1" required></label>
+      <label>Budget abonnements<input id="sB_telecom" type="number" min="0" step="1" required></label>
+      <label>Budget mama<input id="sB_mama" type="number" min="0" step="1" required></label>
+      <label>Budget permis<input id="sB_permis" type="number" min="0" step="1" required></label>
+      <label>Budget achats<input id="sB_achats" type="number" min="0" step="1" required></label>
+      <label>Prix de la moto<input id="sGoal" type="number" min="1" step="1" required></label>
+      <label>Déjà épargné<input id="sStart" type="number" min="0" step="1" required></label>
+      <label>Épargne comptée à partir de<input id="sMonth" type="month" required></label>
+      <button type="submit">Enregistrer</button>
+    </form>
+    <div class="add">
+      <button type="button" id="export" class="ghost">Exporter (sauvegarde)</button>
+      <label class="ghost">Importer (remplace tout)<input id="import" type="file" accept="application/json,.json"></label>
+      <button type="button" id="logout" class="ghost">Se déconnecter</button>
+    </div>
+  </details>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+// Public by design: access is enforced by the row-level security policies in supabase.sql.
+const SUPABASE_URL = "COLLE_ICI_PROJECT_URL";
+const SUPABASE_ANON_KEY = "COLLE_ICI_ANON_KEY";
+
+// telecom key kept from the first version so saved entries stay valid; it now covers Claude, internet and TOD.
+const CATS = { transport: "Transport", telecom: "Abonnements (Claude, internet, TOD)", mama: "Mama", permis: "Permis", achats: "Achats & imprévus" };
+// credit has no budget in Réglages: its monthly plan is the sum of active loan payments.
+const LABELS = { ...CATS, credit: "Crédit & dettes" };
+const INCOMES = { bonus: "Bonus", freelance: "Freelance", rembours: "Remboursement reçu" };
+const CREDITS = { pret: "Prêt (mensualités)", je_dois: "Je dois à", on_me_doit: "On me doit" };
+const localISO = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const NOW = localISO().slice(0, 7);
+// Budgets per category are starting suggestions; the user edits them in Réglages. Achats = one-off, no monthly budget.
+const DEFAULT = { salary: 5000, goal: 30000, startSaved: 0, startMonth: NOW,
+  budgets: { transport: 400, telecom: 400, mama: 500, permis: 500, achats: 0 }, expenses: [], incomes: [], credits: [] };
+
+const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+const round2 = n => Math.round(n * 100) / 100;
+function addMonth(m, n) {
+  let [y, mo] = m.split("-").map(Number);
+  mo += n; y += Math.floor((mo - 1) / 12); mo = ((mo - 1) % 12 + 12) % 12 + 1;
+  return y + "-" + String(mo).padStart(2, "0");
+}
+function spentIn(s, m) {
+  const t = Object.fromEntries(Object.keys(LABELS).map(k => [k, 0]));
+  for (const e of s.expenses) if (e.date.startsWith(m) && e.cat in t) t[e.cat] = round2(t[e.cat] + e.amount);
+  return t;
+}
+const sumAmt = (list, f) => round2(list.filter(f).reduce((a, e) => a + e.amount, 0));
+const earnedIn = (s, m) => sumAmt(s.incomes, e => e.date.startsWith(m));
+// Settled part of a credit: payments out for a loan or a debt, money in for "on me doit".
+const paidOn = (s, c) => sumAmt(c.type === "on_me_doit" ? s.incomes : s.expenses, e => e.creditId === c.id);
+const leftOn = (s, c) => round2(Math.max(0, c.total - paidOn(s, c)));
+// shortcut: today's active loans count in every future month, so the moto date gets earlier once a loan ends.
+const loanPlan = s => s.credits.filter(c => c.type === "pret" && leftOn(s, c) > 0).reduce((a, c) => a + c.monthly, 0);
+// Past months count real savings (salary + extra - spent); the current month counts what the plan leaves.
+function savings(s, now) {
+  const plan = sum(s.budgets) + loanPlan(s);
+  let total = s.startSaved, projected = 0, balance = s.startSaved;
+  for (let m = s.startMonth; m <= now; m = addMonth(m, 1)) {
+    const spent = sum(spentIn(s, m)), inc = earnedIn(s, m);
+    balance += s.salary + inc - spent; // real account balance: money in, only what was actually spent out
+    if (m === now) { projected = s.salary + inc - Math.max(spent, plan); total += projected; }
+    else total += s.salary + inc - spent;
+  }
+  total = round2(total);
+  const margin = s.salary - plan, left = Math.max(0, s.goal - total);
+  return { total, projected, margin, balance: round2(balance), months: left === 0 ? 0 : margin > 0 ? Math.ceil(left / margin) : Infinity };
+}
+
+// Self-check of the money logic.
+(() => {
+  const s = { ...DEFAULT, startMonth: "2026-10", startSaved: 1000, expenses: [
+    { cat: "achats", amount: 2000, date: "2026-10-05" }, { cat: "transport", amount: 100, date: "2026-11-02" }] };
+  const r = savings(s, "2026-11");
+  console.assert(r.total === 1000 + 3000 + 3200, "savings total", r);
+  console.assert(r.months === 8, "months to goal", r);
+  console.assert(r.balance === 1000 + 3000 + 4900, "balance", r);
+  const L = { id: "L", type: "pret", name: "banque", total: 1000, monthly: 500 };
+  const s2 = { ...DEFAULT, startMonth: "2026-10", startSaved: 0, credits: [L],
+    incomes: [{ kind: "bonus", amount: 1000, date: "2026-10-03" }],
+    expenses: [{ cat: "credit", amount: 500, date: "2026-11-01", creditId: "L" }] };
+  const r2 = savings(s2, "2026-11");
+  console.assert(leftOn(s2, L) === 500 && r2.margin === 2700, "loan plan", r2);
+  console.assert(r2.total === 6000 + 2700 && r2.balance === 6000 + 4500, "income + loan", r2);
+  console.assert(addMonth("2026-12", 1) === "2027-01" && addMonth("2027-01", -1) === "2026-12", "addMonth");
+})();
+
+let S = structuredClone(DEFAULT), view = NOW, ready = false, store = null, chain = Promise.resolve();
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 2 }).format(n) + " DH";
+const monthName = m => new Date(m + "-15").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+function note(t) { $("note").textContent = t; $("note").hidden = !t; }
+function merge(d) {
+  const c = JSON.parse(JSON.stringify(d || {}));
+  // Only current categories count in the monthly plan, so an old saved category never skews it.
+  const budgets = Object.fromEntries(Object.keys(CATS).map(k => [k, Number((c.budgets || {})[k] ?? DEFAULT.budgets[k])]));
+  const arr = a => Array.isArray(a) ? a : [];
+  return { ...DEFAULT, ...c, budgets, expenses: arr(c.expenses), incomes: arr(c.incomes), credits: arr(c.credits) };
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function empty(t) { const p = document.createElement("p"); p.className = "empty"; p.textContent = t; return p; }
+function row(label, e, remove) {
+  const li = document.createElement("li");
+  li.innerHTML = `<div class="what"><span></span><small></small></div><b class="num"></b><button class="del" type="button">Supprimer</button>`;
+  li.querySelector("span").textContent = label + (e.note ? " · " + e.note : "");
+  li.querySelector("small").textContent = new Date(e.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  li.querySelector("b").textContent = fmt(e.amount);
+  li.querySelector("button").setAttribute("aria-label", "Supprimer " + label + " " + fmt(e.amount));
+  li.querySelector("button").onclick = () => { if (!guard()) return; remove(); persist(); };
+  return li;
+}
+// Paying a loan installment or settling a debt is a real money move: it goes in the expenses or incomes.
+function settle(c) {
+  const left = leftOn(S, c), date = localISO();
+  const entry = { id: newId(), amount: c.type === "pret" ? Math.min(c.monthly, left) : left, date, creditId: c.id };
+  if (c.type === "on_me_doit") S.incomes.push({ ...entry, kind: "rembours", note: c.name });
+  else S.expenses.push({ ...entry, cat: "credit", note: (c.type === "pret" ? "Mensualité " : "Remboursé à ") + c.name });
+  view = date.slice(0, 7);
+}
+function renderExtra() {
+  const inc = S.incomes.filter(e => e.date.startsWith(view)).sort((a, b) => b.date.localeCompare(a.date));
+  $("incTotal").textContent = "Total en " + monthName(view) + " : " + fmt(earnedIn(S, view));
+  $("incList").replaceChildren(...(inc.length ? inc.map(e => row(INCOMES[e.kind] || e.kind, e, () => { S.incomes = S.incomes.filter(x => x.id !== e.id); }))
+    : [empty("Aucun revenu extra en " + monthName(view) + ".")]));
+
+  const owe = S.credits.filter(c => c.type !== "on_me_doit").reduce((a, c) => a + leftOn(S, c), 0);
+  const owed = S.credits.filter(c => c.type === "on_me_doit").reduce((a, c) => a + leftOn(S, c), 0);
+  $("crSum").textContent = "Tu dois encore " + fmt(round2(owe)) + " · On te doit " + fmt(round2(owed));
+  $("crList").replaceChildren(...(S.credits.length ? S.credits.map(c => {
+    const left = leftOn(S, c), done = left === 0;
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="what"><span></span><small></small><div class="bar"><i></i></div></div><button class="pay" type="button"></button><button class="del" type="button">Supprimer</button>`;
+    li.querySelector("span").textContent = CREDITS[c.type] + " " + c.name;
+    li.querySelector("small").textContent = done ? "Soldé · " + fmt(c.total)
+      : "Reste " + fmt(left) + " sur " + fmt(c.total) + (c.type === "pret" ? " · mensualité " + fmt(c.monthly) : "");
+    li.querySelector("i").style.width = (c.total - left) / c.total * 100 + "%";
+    const pay = li.querySelector(".pay");
+    pay.hidden = done;
+    pay.textContent = c.type === "pret" ? "Payer la mensualité" : c.type === "je_dois" ? "J'ai remboursé" : "On m'a remboursé";
+    pay.onclick = () => { if (!guard()) return; settle(c); persist(); };
+    li.querySelector(".del").setAttribute("aria-label", "Supprimer " + c.name);
+    li.querySelector(".del").onclick = () => { if (!guard()) return; S.credits = S.credits.filter(x => x.id !== c.id); persist(); };
+    return li;
+  }) : [empty("Aucun crédit ni dette.")]));
+}
+
+function render() {
+  $("month").value = view;
+  renderExtra();
+  const spent = spentIn(S, view), total = sum(spent), left = round2(S.salary + earnedIn(S, view) - total);
+  const g = savings(S, NOW);
+  $("kBalance").textContent = fmt(g.balance);
+  $("kSpent").textContent = fmt(total);
+  $("kLeft").textContent = fmt(left);
+  $("kLeft").className = left < 0 ? "bad" : "";
+
+  const pct = Math.max(0, Math.min(100, g.total / S.goal * 100));
+  $("gTitle").textContent = "Objectif moto · " + fmt(S.goal);
+  $("gBar").style.width = pct + "%";
+  $("gBarWrap").setAttribute("aria-valuenow", Math.round(pct));
+  $("gPct").textContent = Math.floor(pct) + " %";
+  $("gPct").className = "chip " + (pct >= 100 ? "ok" : "");
+  const t = $("gText"); t.textContent = "";
+  const b = document.createElement("strong"); b.textContent = fmt(g.total);
+  t.append(b, " épargnés, dont " + fmt(g.projected) + " prévus ce mois. ");
+  t.append(g.months === 0 ? "Objectif atteint, la moto est payable."
+    : g.months === Infinity ? "Vos budgets égalent ou dépassent le salaire : aucune épargne possible. Baissez un budget dans Réglages."
+    : "Au rythme du budget (" + fmt(g.margin) + " par mois), il reste environ " + g.months + " mois, soit vers " + monthName(addMonth(NOW, g.months)) + ".");
+
+  $("cats").replaceChildren(...Object.entries(LABELS).map(([k, name]) => {
+    const bud = k === "credit" ? loanPlan(S) : S.budgets[k], p = bud ? spent[k] / bud * 100 : 0;
+    // No budget = one-off spending: shown neutrally instead of as "Dépassé".
+    const cls = !bud ? (spent[k] ? "warn" : "ok") : p > 100 ? "bad" : p >= 80 ? "warn" : "ok";
+    const li = document.createElement("li"); li.className = "cat";
+    li.innerHTML = `<div class="cat-row"><span><b></b> <span class="chip ${cls}"></span></span><span class="num"></span></div><div class="bar"><i class="${cls}"></i></div>`;
+    li.querySelector("b").textContent = name;
+    li.querySelector(".chip").textContent = !bud ? (spent[k] ? "Hors budget" : "Rien") : p > 100 ? "Dépassé" : p >= 80 ? "Presque atteint" : "OK";
+    li.querySelector(".num").textContent = fmt(spent[k]) + (bud ? " / " + fmt(bud) : "");
+    li.querySelector("i").style.width = (!bud ? (spent[k] ? 100 : 0) : Math.min(100, p)) + "%";
+    return li;
+  }));
+
+  const items = S.expenses.filter(e => e.date.startsWith(view)).sort((a, b) => b.date.localeCompare(a.date));
+  $("list").replaceChildren(...(items.length
+    ? items.map(e => row(LABELS[e.cat] || e.cat, e, () => { S.expenses = S.expenses.filter(x => x.id !== e.id); }))
+    : [empty("Aucune dépense en " + monthName(view) + ". Ajoutez la première avec le formulaire ci-dessus.")]));
+}
+
+function fillSettings() {
+  $("sSalary").value = S.salary; $("sGoal").value = S.goal; $("sStart").value = S.startSaved; $("sMonth").value = S.startMonth;
+  for (const k in CATS) $("sB_" + k).value = S.budgets[k];
+}
+// Blocks writes until the saved data has loaded, so defaults never overwrite real data.
+function guard() { if (!ready) note("Patientez, vos données se chargent encore."); return ready; }
+function persist() {
+  render();
+  const snap = JSON.parse(JSON.stringify(S));
+  chain = chain.then(() => store.save(snap)).catch(e => note("Échec de l'enregistrement (" + (e?.code || "erreur") + "). Réessayez."));
+}
+
+$("fCat").append(...Object.entries(LABELS).map(([k, v]) => new Option(v, k)));
+$("fDate").value = localISO();
+$("iDate").value = localISO();
+$("cType").append(...Object.entries(CREDITS).map(([k, v]) => new Option(v, k)));
+const syncMonthly = () => { const p = $("cType").value === "pret"; $("cMonthlyWrap").hidden = !p; $("cMonthly").required = p; };
+$("cType").onchange = syncMonthly; syncMonthly();
+$("incForm").onsubmit = e => {
+  e.preventDefault(); if (!guard()) return;
+  const amount = round2(Number($("iAmt").value)), date = $("iDate").value;
+  if (!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  S.incomes.push({ id: newId(), kind: $("iKind").value, amount, date, note: $("iNote").value.trim() });
+  view = date.slice(0, 7); $("iAmt").value = ""; $("iNote").value = "";
+  persist();
+};
+$("crForm").onsubmit = e => {
+  e.preventDefault(); if (!guard()) return;
+  const type = $("cType").value, name = $("cName").value.trim();
+  const total = round2(Number($("cTotal").value)), monthly = round2(Number($("cMonthly").value));
+  if (!name || !(total > 0) || (type === "pret" && !(monthly > 0))) return;
+  S.credits.push({ id: newId(), type, name, total, monthly: type === "pret" ? monthly : 0 });
+  $("cName").value = ""; $("cTotal").value = ""; $("cMonthly").value = "";
+  persist();
+};
+$("month").onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { view = e.target.value; render(); } };
+$("add").onsubmit = e => {
+  e.preventDefault(); if (!guard()) return;
+  const amount = round2(Number($("fAmt").value)), date = $("fDate").value;
+  if (!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  S.expenses.push({ id: newId(), cat: $("fCat").value, amount, date, note: $("fNote").value.trim() });
+  view = date.slice(0, 7);
+  $("fAmt").value = ""; $("fNote").value = ""; $("fAmt").focus();
+  persist();
+};
+$("settings").onsubmit = e => {
+  e.preventDefault(); if (!guard()) return;
+  const n = id => Math.max(0, Number($(id).value) || 0);
+  S.salary = n("sSalary"); S.goal = Math.max(1, n("sGoal")); S.startSaved = n("sStart");
+  if (/^\d{4}-\d{2}$/.test($("sMonth").value)) S.startMonth = $("sMonth").value;
+  for (const k in CATS) S.budgets[k] = n("sB_" + k);
+  persist(); note("Réglages enregistrés.");
+};
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let uid = null, pending = 0;
+const lNote = t => { $("lNote").textContent = t; $("lNote").hidden = !t; };
+
+// shortcut: the whole budget is one JSON row, last save wins; reloading on focus keeps PC and phone in step for one user.
+async function load() {
+  const { data, error } = await sb.from("budgets").select("data").eq("user_id", uid).maybeSingle();
+  if (error) { note("Impossible de charger vos données (" + error.message + ")."); return; }
+  S = merge(data?.data || DEFAULT); ready = true; note("");
+  render(); fillSettings();
+}
+store = { async save(s) {
+  pending++;
+  try {
+    const { error } = await sb.from("budgets").upsert({ user_id: uid, data: s, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  } finally { pending--; }
+} };
+
+async function show(session) {
+  uid = session?.user?.id || null;
+  $("login").hidden = !!uid; $("app").hidden = !uid;
+  if (!uid) { ready = false; return; }
+  note("Chargement de vos données…");
+  await load();
+}
+sb.auth.onAuthStateChange((_e, session) => { if ((session?.user?.id || null) !== uid) show(session); });
+sb.auth.getSession().then(({ data }) => show(data.session));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && uid && !pending) load(); });
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); lNote("");
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  if (error) lNote("Connexion refusée : " + error.message);
+};
+$("signup").onclick = async () => {
+  if (!$("loginForm").reportValidity()) return;
+  const { data, error } = await sb.auth.signUp({ email: $("lEmail").value.trim(), password: $("lPass").value,
+    options: { emailRedirectTo: location.origin + location.pathname } });
+  lNote(error ? "Inscription refusée : " + error.message
+    : data.session ? "" : "Compte créé. Ouvre le lien reçu par e-mail, puis connecte-toi.");
+};
+$("logout").onclick = () => sb.auth.signOut();
+
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }));
+  a.download = "budget-moto-" + localISO() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("import").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !guard()) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.expenses) || typeof d.salary !== "number") throw new Error("format");
+    S = merge(d); persist(); note("Données importées.");
+  } catch { note("Fichier non reconnu : choisis un export de Budget Moto (.json)."); }
+};
+</script>
+</body>
+</html>
