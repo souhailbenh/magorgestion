@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Budget Moto</title>
+<title>MagorGestion</title>
 <meta name="theme-color" content="#0F6B5C">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -84,7 +84,7 @@ details[open] summary { margin-bottom: 4px; }
 <body>
 
 <section id="login" class="wrap" hidden>
-  <div><h1>Budget Moto</h1><p class="sub">Connecte-toi pour retrouver tes données sur le PC et le téléphone.</p></div>
+  <div><h1>MagorGestion</h1><p class="sub">Connecte-toi pour retrouver tes données sur le PC et le téléphone.</p></div>
   <form id="loginForm" class="card">
     <label>E-mail<input id="lEmail" type="email" autocomplete="email" required></label>
     <label>Mot de passe<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -96,7 +96,7 @@ details[open] summary { margin-bottom: 4px; }
 
 <main class="wrap" id="app" hidden>
   <header class="top">
-    <div><h1>Budget Moto</h1><p class="sub">Dépenses du mois et épargne pour la moto</p></div>
+    <div><h1>MagorGestion</h1><p class="sub">Dépenses du mois et épargne pour la moto</p></div>
     <label>Mois affiché<input type="month" id="month"></label>
   </header>
   <p id="note" class="note" hidden></p>
@@ -451,7 +451,7 @@ $("logout").onclick = () => sb.auth.signOut();
 $("export").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }));
-  a.download = "budget-moto-" + localISO() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.download = "magorgestion-" + localISO() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("import").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -460,7 +460,7 @@ $("import").onchange = async e => {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.expenses) || typeof d.salary !== "number") throw new Error("format");
     S = merge(d); persist(); note("Données importées.");
-  } catch { note("Fichier non reconnu : choisis un export de Budget Moto (.json)."); }
+  } catch { note("Fichier non reconnu : choisis un export de MagorGestion (.json)."); }
 };
 </script>
 </body>

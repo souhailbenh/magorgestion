@@ -1,4 +1,4 @@
-# Budget Moto
+# MagorGestion
 
 Suivi des dépenses du mois, revenus extra, crédits et épargne pour une moto.
 Page statique (GitHub Pages) + Supabase (connexion e-mail, une ligne JSON par utilisateur, protégée par RLS).
