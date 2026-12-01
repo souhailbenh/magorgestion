@@ -12,19 +12,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: one narrow column, month summary first, moto goal second, then categories, entry form and settings */
+/* Layout: one narrow column, month summary first, goal second, then categories, entry form and settings.
+   Always light: white background and the logo's green (#0F6B5C), as the owner asked. */
 :root {
-  --bg: #F3F5F2; --surface: #FFFFFF; --fg: #17201C; --muted: #5C6A63; --line: #DCE2DD;
+  --bg: #FFFFFF; --surface: #FFFFFF; --fg: #17201C; --muted: #5C6A63; --line: #D5E3DE; --tint: #EEF6F3;
   --accent: #0F6B5C; --gold: #B97D06; --ok: #2E7D4F; --warn: #A86A12; --bad: #C0392B;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0F1513; --surface: #17201D; --fg: #E6ECE9; --muted: #93A39C; --line: #29342F;
-  --accent: #3FB9A2; --gold: #E5B03A; --ok: #4CC07F; --warn: #E0A23A; --bad: #EF6B5B; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0F1513; --surface: #17201D; --fg: #E6ECE9; --muted: #93A39C; --line: #29342F;
-  --accent: #3FB9A2; --gold: #E5B03A; --ok: #4CC07F; --warn: #E0A23A; --bad: #EF6B5B; color-scheme: dark }
+h1 { color: var(--accent); display: flex; align-items: center; gap: 10px; }
+h1 .logo { width: 40px; height: 40px; flex: none; }
+.kpi { background: var(--tint) !important; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
@@ -89,7 +88,7 @@ details[open] summary { margin-bottom: 4px; }
 <body>
 
 <section id="login" class="wrap" hidden>
-  <div><h1>MagorGestion</h1><p class="sub">Connecte-toi pour retrouver tes données sur le PC et le téléphone.</p></div>
+  <div><h1><img src="icon.svg" alt="" class="logo">MagorGestion</h1><p class="sub">Connecte-toi pour retrouver tes données sur le PC et le téléphone.</p></div>
   <form id="loginForm" class="card">
     <label>E-mail<input id="lEmail" type="email" autocomplete="email" required></label>
     <label>Mot de passe<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -101,7 +100,7 @@ details[open] summary { margin-bottom: 4px; }
 
 <main class="wrap" id="app" hidden>
   <header class="top">
-    <div><h1>MagorGestion</h1><p class="sub" id="appSub"></p></div>
+    <div><h1><img src="icon.svg" alt="" class="logo">MagorGestion</h1><p class="sub" id="appSub"></p></div>
     <label>Mois affiché<input type="month" id="month"></label>
   </header>
   <p id="note" class="note" hidden></p>
